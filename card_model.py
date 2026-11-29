@@ -187,12 +187,42 @@ def create_empty_v2_card() -> Dict[str, Any]:
     }
 
 
+def upgrade_v1_to_v2(card: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Convert a validated V1 card (flat fields, no 'spec') to a V2 card.
+
+    V1 is accepted on input only: every card held by the application uses the
+    V2 shape. All legacy fields are carried into 'data' so no content is lost,
+    and fields that V2 requires to be lists/dicts receive safe defaults.
+    """
+    v2_card = create_empty_v2_card()
+    data = v2_card["data"]
+
+    for key, value in card.items():
+        if key not in ("spec", "spec_version", "data"):
+            data[key] = value
+
+    for key in ("alternate_greetings", "tags"):
+        if not isinstance(data.get(key), list):
+            data[key] = []
+    if not isinstance(data.get("extensions"), dict):
+        data["extensions"] = {}
+
+    return v2_card
+
+
 def read_card_from_json(json_str: str) -> Dict[str, Any]:
-    """Parses and validates a character card from a JSON string."""
+    """
+    Parses and validates a character card from JSON, normalizing V1 input to
+    V2. V2 and V3 cards are returned unchanged.
+    """
     raw_data = json.loads(json_str)
     validator = TavernCardValidator(raw_data)
-    if not validator.validate():
+    version = validator.validate()
+    if version is False:
         raise ValueError(f"Invalid character card format: {validator.last_validation_error}")
+    if version == 1:
+        return upgrade_v1_to_v2(raw_data)
     return raw_data
 
 
@@ -205,6 +235,7 @@ def read_card_from_png(image_path: str) -> Dict[str, Any]:
     """
     Directly parses PNG binary chunks to extract 'ccv3' or 'chara' text data,
     bypassing Pillow info dictionary filtering. Supports V3 taking precedence over V2.
+    A V1 'chara' card is upgraded to V2 by read_card_from_json().
     """
     text_chunks = {}
 
@@ -276,11 +307,17 @@ def write_card_to_png(image_path: str, output_path: str, card_dict: Dict[str, An
         metadata.add_text('chara', base64_data)
         img.save(output_path, 'PNG', pnginfo=metadata)
 
-def ensure_character_book(card_dict: Dict[str, Any]) -> Dict[str, Any]:
-    """Ensures the V2/V3 card data structure has a valid character_book object."""
-    data = card_dict.setdefault("data", card_dict)
-    if "character_book" not in data or not isinstance(data["character_book"], dict):
-        data["character_book"] = {
+def ensure_character_book(card_data: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Ensures a V2 card's inner 'data' dict has a valid character_book object.
+
+    'card_data' is the data dict itself, not the whole card, so no 'data' key
+    is ever inserted here. Doing so previously made the dict reference itself
+    and caused 'Circular reference detected' on save.
+    """
+    book = card_data.get("character_book")
+    if not isinstance(book, dict):
+        book = {
             "name": "",
             "description": "",
             "scan_depth": None,
@@ -289,7 +326,8 @@ def ensure_character_book(card_dict: Dict[str, Any]) -> Dict[str, Any]:
             "extensions": {},
             "entries": []
         }
-    return data["character_book"]
+        card_data["character_book"] = book
+    return book
 
 def process_avatar_image(
     input_path: str,

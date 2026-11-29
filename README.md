@@ -8,8 +8,8 @@ NOTE: You can chat with your characters using [Strawberry Social](https://github
 
 ## Features
 
-- loads JSON/PNG Character Cards in version 1, 2 or 3 format
-- saves JSON/PNG Character Cards in version 2 format
+- loads JSON/PNG Character Cards in version 1, 2 or 3 format (V1 cards are upgraded to V2 on load)
+- saves JSON/PNG Character Cards in version 2 format; V2 is the only editing format
 - basic character avatar display and editing
 - character/lore book editing
 - token summary

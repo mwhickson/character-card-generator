@@ -537,7 +537,7 @@ class CharacterCardEditorWindow(Gtk.Window):
         )
         dialog.add_buttons("_Cancel", Gtk.ResponseType.CANCEL, "_Save", Gtk.ResponseType.ACCEPT)
 
-        default_name = self.card_data.get("data", self.card_data).get("name", "avatar")
+        default_name = self.card_data["data"].get("name", "avatar")
         dialog.set_current_name(f"{default_name}_edited.png")
 
         if dialog.run() == Gtk.ResponseType.ACCEPT:
@@ -637,7 +637,7 @@ class CharacterCardEditorWindow(Gtk.Window):
 
     def refresh_summary_view(self):
         self.update_card_from_ui()
-        data = self.card_data.get("data", self.card_data)
+        data = self.card_data["data"]
 
         fields_to_check = [
             ("Character Name", data.get("name", "")),
@@ -690,7 +690,7 @@ class CharacterCardEditorWindow(Gtk.Window):
 
     def populate_book_list(self):
         self.book_liststore.clear()
-        data = self.card_data.get("data", self.card_data)
+        data = self.card_data["data"]
         book = data.get("character_book")
         if not book or not isinstance(book, dict):
             return
@@ -713,7 +713,7 @@ class CharacterCardEditorWindow(Gtk.Window):
             self.clear_book_entry_ui()
 
     def load_book_entry_into_ui(self, idx):
-        data = self.card_data.get("data", self.card_data)
+        data = self.card_data["data"]
         book = data.get("character_book")
         if not book or idx >= len(book.get("entries", [])):
             return
@@ -738,7 +738,7 @@ class CharacterCardEditorWindow(Gtk.Window):
         if self.current_selected_entry_idx is None:
             return
 
-        data = self.card_data.get("data", self.card_data)
+        data = self.card_data["data"]
         book = ensure_character_book(data)
         entries = book.get("entries", [])
 
@@ -763,7 +763,7 @@ class CharacterCardEditorWindow(Gtk.Window):
             model.set_value(treeiter, 1, summary)
 
     def on_add_book_entry(self, widget):
-        data = self.card_data.get("data", self.card_data)
+        data = self.card_data["data"]
         book = ensure_character_book(data)
 
         new_entry = {
@@ -786,7 +786,7 @@ class CharacterCardEditorWindow(Gtk.Window):
         if self.current_selected_entry_idx is None:
             return
 
-        data = self.card_data.get("data", self.card_data)
+        data = self.card_data["data"]
         book = data.get("character_book")
         if book and "entries" in book:
             idx = self.current_selected_entry_idx
@@ -805,7 +805,7 @@ class CharacterCardEditorWindow(Gtk.Window):
         buffer.set_text(text if text else "")
 
     def populate_ui_from_card(self):
-        data = self.card_data.get("data", self.card_data)
+        data = self.card_data["data"]
 
         self.entry_name.set_text(data.get("name", ""))
         self.set_text_to_textview(self.textview_desc, data.get("description", ""))
@@ -831,7 +831,7 @@ class CharacterCardEditorWindow(Gtk.Window):
         self.update_avatar_preview()
 
     def update_card_from_ui(self):
-        data = self.card_data.setdefault("data", {})
+        data = self.card_data["data"]
 
         data["name"] = self.entry_name.get_text()
         data["description"] = self.get_text_from_textview(self.textview_desc)
@@ -926,7 +926,7 @@ class CharacterCardEditorWindow(Gtk.Window):
             "_Cancel", Gtk.ResponseType.CANCEL,
             "_Save", Gtk.ResponseType.ACCEPT
         )
-        default_name = self.card_data.get("data", self.card_data).get("name", "character")
+        default_name = self.card_data["data"].get("name", "character")
         dialog.set_current_name(f"{default_name}.json")
 
         if dialog.run() == Gtk.ResponseType.ACCEPT:
@@ -975,7 +975,7 @@ class CharacterCardEditorWindow(Gtk.Window):
             action=Gtk.FileChooserAction.SAVE
         )
         save_dialog.add_buttons("_Cancel", Gtk.ResponseType.CANCEL, "_Save", Gtk.ResponseType.ACCEPT)
-        default_name = self.card_data.get("data", self.card_data).get("name", "character")
+        default_name = self.card_data["data"].get("name", "character")
         save_dialog.set_current_name(f"{default_name}.png")
 
         if save_dialog.run() == Gtk.ResponseType.ACCEPT:
